@@ -1,0 +1,7 @@
+{
+  "name": "ciudad-libre",
+  "productName": "Ciudad Libre",
+  "version": "0.2.0",
+  "description": "Mundo abierto + shooter + construccion",
+  "main": "main.js"
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ciudad Libre</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="loading"><div><h1>CIUDAD <span>LIBRE</span></h1><p id="loadmsg">Generando la isla…</p><div class="spin"></div></div></div>
+<div id="hud">
+  <canvas id="mini" width="200" height="200"></canvas>
+  <div id="clock"></div>
+  <div id="netind"></div>
+  <div id="objective"></div>
+  <div id="holdbar"><div id="holdtxt"></div><div class="hb"><div id="holdfill"></div></div></div>
+  <div id="bloodscr"></div>
+  <div id="topright"><div id="stars"></div><div id="res">🪵 <b id="mats">300</b> &nbsp; 💵 <b id="cash">$0</b><br><span id="kills">Bajas: 0</span></div></div>
+  <div id="feed"></div>
+  <div id="names"></div>
+  <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="d"></i></div>
+  <svg id="hitm" width="34" height="34"><path d="M4 4L12 12M30 4L22 12M4 30L12 22M30 30L22 22" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+  <div id="reload">RECARGANDO…</div>
+  <div id="dmgdir"></div>
+  <div id="nums"></div>
+  <div id="prompt"></div>
+  <div id="buildui"><span data-t="wall">Pared</span><span data-t="ramp">Rampa</span><span data-t="floor">Suelo</span><span data-t="exit">Salir</span></div>
+  <div id="vitals"><div class="bar"><div id="shf"></div><span id="sht">50</span></div><div class="bar"><div id="hpf"></div><span id="hpt">100</span></div></div>
+  <div id="hotbar"></div>
+  <div id="ammo"><b id="amag">12</b><span id="ares">/ 48</span><div id="wname">Pistola</div></div>
+  <div id="speed">0 <small>km/h</small></div>
+  <div id="chat"><div id="chatlog"></div><input id="chatin" maxlength="140" placeholder="Escribí un mensaje y pulsá Enter (Esc para cancelar)"></div>
+  <div id="scores"><h3>Jugadores en el servidor</h3><table><thead><tr><th>Jugador</th><th>Bajas</th><th>Muertes</th><th>Ping</th></tr></thead><tbody id="scorebody"></tbody></table></div>
+  <div id="dmg"></div>
+  <div id="scope"></div>
+  <div id="mapwrap"><div><canvas id="bigmap" width="720" height="720"></canvas><p>Mapa de la isla · <b style="color:#ffc21a">■</b> cofres · <b style="color:#ff5050">●</b> zonas de guerra · <b style="color:#5fe08a">▲</b> jugadores · <span id="mapkey">M</span> para cerrar</p></div></div>
+  <div id="dead">HAS CAÍDO<small id="deadby">Reapareciendo…</small></div>
+  <div id="fps"></div>
+</div>
+<div id="cine"><div class="bar top"></div><div class="bar bot"></div><div id="cinetext"></div><div id="cineskip">Espacio para saltar</div></div>
+<div id="intro"><div class="ipanel">
+  <h1>CIUDAD <span>LIBRE</span></h1>
+  <div id="lore"></div>
+  <h2>¿Cómo llegás a la ciudad?</h2>
+  <div class="arrivals" id="arrivals"></div>
+</div></div>
+<div id="ending"><div class="ipanel"><h1>LIBRE</h1><p id="endtext"></p><button id="endok" class="main">Seguir jugando</button></div></div><div id="menu" style="display:none"><div class="panel">
+  <h1>CIUDAD <span>LIBRE</span></h1>
+  <div class="sub" id="msub">Mundo abierto · Shooter táctico · Construcción · Online</div>
+  <div class="tabs"><button data-tab="play" class="on">Jugar</button><button data-tab="online">Online</button><button data-tab="gfx">Gráficos</button><button data-tab="ctl">Controles</button><button data-tab="audio">Audio</button></div>
+
+  <section class="tab on" id="tab-play">
+    <div class="row"><button id="play">JUGAR</button><div class="tip big">Explora la isla: distrito financiero, casco viejo, mercado, estadio, playa, puerto y zona industrial. Abre los cofres dorados para conseguir armas. Las zonas rojas del mapa están tomadas por mercenarios.</div></div>
+    <div class="ctl" id="helpkeys"></div>
+    <div class="row foot"><button id="newgame" class="ghost">Nueva partida</button><button id="quit" class="ghost">Salir al escritorio</button><span class="ver">v0.3</span></div>
+  </section>
+
+  <section class="tab" id="tab-online">
+    <div class="grid2">
+      <label>Tu nombre <input id="pname" maxlength="16" spellcheck="false"></label>
+      <label>Dirección del servidor <input id="srvaddr" placeholder="192.168.1.20:7777" spellcheck="false"></label>
+      <label>Remera <input type="color" id="cshirt"></label><label>Pantalón <input type="color" id="cpants"></label>
+      <label>Piel <input type="color" id="cskin"></label><label>Pelo <input type="color" id="chair"></label>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="join" class="main">Unirse</button><button id="host" class="ghost">Crear servidor</button><button id="leave" class="ghost">Desconectar</button></div>
+    <div id="netstat">Desconectado</div>
+    <div class="tip">Para jugar online escribí la dirección del servidor en la nube (por ejemplo <b>ciudad-libre-server.onrender.com</b>) y pulsá <b>Unirse</b>; todos los jugadores se conectan a la misma dirección. «Crear servidor» abre uno en esta PC solo para partidas en la misma red local.</div>
+  </section>
+
+  <section class="tab" id="tab-gfx">
+    <div class="grid2" id="gfxgrid"></div>
+    <div class="tip">Los cambios se aplican al momento. «Preajuste general» cambia todo junto; si tocás una opción suelta pasa a «Personalizada».</div>
+  </section>
+
+  <section class="tab" id="tab-ctl">
+    <div class="grid2"><label>Sensibilidad del ratón <input id="sens" type="range" min="0.2" max="3" step="0.05"></label><label>Invertir eje vertical <select id="invy"><option value="0">No</option><option value="1">Sí</option></select></label></div>
+    <div class="binds" id="binds"></div>
+    <div class="row" style="margin-top:12px"><button id="resetbinds" class="ghost">Restablecer controles</button><span class="tip" style="margin:0">Hacé clic en una tecla y pulsá la nueva. Esc cancela. Disparo: clic izquierdo · Apuntar: clic derecho · Armas: 1-6 o rueda.</span></div>
+  </section>
+
+  <section class="tab" id="tab-audio">
+    <div class="grid2"><label>Volumen general <input id="vol" type="range" min="0" max="1" step="0.05"></label></div>
+  </section>
+</div></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
