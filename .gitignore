@@ -1,0 +1,6 @@
+# compilado y descargas
+dist/
+tools/electron/
+tools/electron-dl/
+game/vendor/
+node_modules/
